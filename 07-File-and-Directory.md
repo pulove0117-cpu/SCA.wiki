@@ -1,10 +1,8 @@
-```md
 # Linux 権限まとめ（Permission / chmod / umask / 所有者変更 / 特殊権限 / ACL）
 
 このメモは **Linuxの権限（permissions）** を試験・実務で迷わないように  
 「何がどこに効くのか」を **順番とルール** で整理したもの。
 
----
 
 # 1. Permission Categories（権限が設定される対象）
 
