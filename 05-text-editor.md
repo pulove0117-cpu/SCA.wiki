@@ -155,7 +155,7 @@ j / k       → 下 / 上
 ---
 
 # ===========================
-# ⑤ 検索 / 置換
+# ⑤ 検索 / 置換  ※Command-line（コマンドラインモード）
 # ===========================
 
 ## ■ 検索
@@ -170,8 +170,8 @@ N       → 前の一致へ
 ## ■ 置換（substitute）
 
 ```
-:%s/xyz/abc/g    → 全行の xyz を abc に置換  
-:%s/xyz/abc/gc   → 置換前に確認（y/n/a/q/l）
+:%s/xyz/abc/g    → 全行の xyz を abc に置換  (s:substitute,g:grobal)  
+:%s/xyz/abc/gc   → 置換前に確認（y/n/a/q/l）(c:confirm)
 ```
 
 ---
@@ -183,9 +183,9 @@ N       → 前の一致へ
 ## ■ オプション確認
 
 ```
-:set all      → 全オプション表示  
+:set all      → 全オプション表示(今設定されているオプションを表示)  
 :set! all     → 全てデフォルトにリセット  
-:set number?  → 値を確認
+:set number?  → 値を確認（numberのオプションつかっている？)
 ```
 
 ## ■ オプション設定
@@ -250,7 +250,7 @@ set autoindent
 ## ■ 縦分割（Vertical Split）
 
 ```
-:vnew                → 縦分割で新規バッファ  
+:vnew                → 縦分割で新規バッファ (v:vertical(縦))
 :vnew <FILE>         → 縦分割でFILE  
 :vsplit              → 内容を左右に複製  
 :vs                  → 同じ
