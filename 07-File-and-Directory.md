@@ -224,7 +224,7 @@ umaskは「新規作成される権限から **差し引かれる（マスクさ
 umask
 ```
 
-### symbolic表示
+### symbolic(記号)表示
 
 ```bash
 umask -S
