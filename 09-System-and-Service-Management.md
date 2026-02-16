@@ -349,6 +349,7 @@ man systemd.special
 ```
 systemctl isolate <target>
 ```
+* 指定した target だけを残して、他を全部止める
 
 例
 
