@@ -199,9 +199,9 @@ chage -E 0 <username>
 chage [options] <username>
 ```
 
-* `-l` : 状態確認
+* `-l` : 状態確認　※list
 * `-E` : アカウント期限（0で完全ロック）
-* `-I` : grace period
+* `-I` : grace period 期限切れの後の猶予日数
 * `-m` : 最小変更日数
 * `-M` : 最大有効日数
 * `-d` : 最終変更日（0で次回変更強制）
