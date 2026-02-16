@@ -1,10 +1,4 @@
 
----
-
-```markdown
-# FHS（Filesystem Hierarchy Standard）まとめ
-
----
 
 ## 1. FHSとは
 
@@ -14,7 +8,6 @@
 ---
 
 ## 2. FHSのスコープ（Scope）
-
 | 区分 | 内容 |
 |------|------|
 | Distribution | OSディストリビューション全体で共通化されたルール |
