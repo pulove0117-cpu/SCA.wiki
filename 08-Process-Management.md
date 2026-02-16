@@ -437,6 +437,8 @@ killall [options] <processName>
 * `-i`
 
   * 各プロセスごとに確認を求める
+  * interactive 
+
 * `-u <user>`
 
   * 指定ユーザーのプロセスのみ対象
