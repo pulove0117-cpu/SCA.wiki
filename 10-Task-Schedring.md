@@ -324,3 +324,206 @@ atrm 3
 ---
 
 
+
+了解 👍
+いま書いてくれた内容を **1枚の理解ストーリーになるように** 再整理します。
+（重複を削り、流れで理解できる形に統合）
+
+---
+
+# systemd timer まとめ（完全版）
+
+---
+
+## 1. systemd timer とは
+
+**時間をトリガーに service を起動する仕組み**
+
+* cron のような「定期実行」もできる
+* at のような「○分後実行」もできる
+
+> timer は「時間だけ担当」
+> 実際の処理は service が行う
+
+```
+xxx.timer → xxx.service を起動
+```
+
+---
+
+## 2. systemd の構造
+
+systemd は「unit」を管理するマネージャ
+
+### 主な unit
+
+| unit種類  | 拡張子      | 役割      |
+| ------- | -------- | ------- |
+| service | .service | 処理内容    |
+| timer   | .timer   | 実行タイミング |
+
+配置場所
+
+```
+/etc/systemd/system/
+```
+
+---
+
+## 3. 基本動作フロー
+
+1. timer が時間を監視
+2. 時刻到達
+3. service を起動
+
+---
+
+## 4. timer の2種類
+
+### ① カレンダー型（cron型）
+
+人間の時間で動く
+
+```
+OnCalendar=Mon *-*-* 10:00:00
+```
+
+👉 毎週月曜10:00
+
+用途：定期バッチ、ログローテート、バックアップ
+
+---
+
+### ② 経過時間型（イベント型）
+
+あるイベントからの経過時間で動く
+
+| 設定                | 起点         | 用途      |
+| ----------------- | ---------- | ------- |
+| OnBootSec         | OS起動後      | 起動処理    |
+| OnStartupSec      | systemd起動後 | ユーザー環境  |
+| OnActiveSec       | timer有効化後  | 手動開始処理  |
+| OnUnitActiveSec   | 前回実行後      | 定期ポーリング |
+| OnUnitInactiveSec | 前回終了後      | リトライ    |
+
+用途：監視、遅延起動、疑似daemon
+
+---
+
+## 5. timer の作成例
+
+毎週月曜10時に実行
+
+```
+/etc/systemd/system/hello.timer
+```
+
+```
+[Unit]
+Description=Run hello.service every Monday at 10AM
+
+[Timer]
+OnCalendar=Mon *-*-* 10:00:00
+```
+
+---
+
+## 6. 操作コマンド
+
+### 一時操作
+
+```
+systemctl start xxx.timer
+systemctl stop xxx.timer
+systemctl restart xxx.timer
+```
+
+### 自動起動設定
+
+```
+systemctl enable xxx.timer
+systemctl disable xxx.timer
+```
+
+### 即時反映
+
+```
+systemctl enable --now xxx.timer
+```
+
+### 初回有効化（基本）
+
+```
+systemctl daemon-reload
+systemctl enable --now xxx.timer
+```
+
+※ cronとの違い
+登録しただけでは動かない → enableが必要
+
+---
+
+## 7. 状態確認（運用で重要）
+
+### 設定確認
+
+```
+systemctl cat xxx.timer
+```
+
+### 状態確認
+
+```
+systemctl status xxx.timer
+```
+
+見るポイント
+
+* active(waiting) → 待機中
+* Trigger → 次回実行時刻
+* Triggers → 呼ばれるservice
+
+### 一覧確認
+
+```
+systemctl list-timers
+```
+
+→ cronの上位互換（次回・前回・遅延全部見える）
+
+---
+
+## 8. 重要オプション
+
+```
+Persistent=true
+```
+
+電源OFF中に逃した処理を起動後に実行
+（cronには無い機能）
+
+---
+
+## 9. トラブルシュート
+
+動かないとき
+
+1. enableした？
+2. list-timersに出る？
+3. serviceが失敗してない？
+4. statusがwaiting？
+
+---
+
+## まとめ
+
+* timer = 時間
+* service = 処理
+* cron + at を統合した仕組み
+* enableしないと動かない
+* list-timers が最重要確認コマンド
+
+---
+
+
+
