@@ -379,11 +379,11 @@ psgrep -a java
 
 | シグナル番号 | シグナル名   | 説明                     |
 | ------ | ------- | ---------------------- |
-| 1      | SIGHUP  | 設定ファイルを再読み込みする         |
-| 2      | SIGINT  | キーボードからの割り込み（Ctrl + C） |
+| 1      | SIGHUP(hung up)  | 設定ファイルを再読み込みする         |
+| 2      | SIGINT(interrupted)| キーボードからの割り込み（Ctrl + C） |
 | 9      | SIGKILL | プロセスを即時終了する            |
-| 15     | SIGTERM | プロセスに終了を要求する           |
-| 18     | SIGCONT | STOP で停止したプロセスを実行状態に戻す |
+| 15     | SIGTERM(terminate) | プロセスに終了を要求する           |
+| 18     | SIGCONT(continue) | STOP で停止したプロセスを実行状態に戻す |
 | 19     | SIGSTOP | プロセスを停止する ※一時停止、18で再開             |
 
 ---
