@@ -240,5 +240,142 @@ ip route add 10.0.0.0/24 via 192.168.1.254
 
 ---
 
-必要なら
-このあと「Linux ⇔ VMware vSwitch 対応表」を付けると一気に理解が繋がるよ（実務向け）。
+ping
+ icmp
+
+いいところ来た 👍
+これは **SUSE / RHEL系の “永続ネットワーク設定ファイル”** の話です。
+（`ip addr` は一時、`ifcfg-*` は再起動後も残る設定）
+
+---
+
+# /etc/sysconfig/network/
+
+インターフェースごとにファイルを持つ
+
+```
+/etc/sysconfig/network/ifcfg-eth0
+/etc/sysconfig/network/ifcfg-ens160
+/etc/sysconfig/network/ifcfg-bond0
+```
+
+👉 NIC1枚 = 設定ファイル1枚
+
+---
+
+# 主要パラメータ
+
+## IPADDR
+
+IPアドレス
+
+```
+IPADDR=192.168.10.10/24
+```
+
+（古い書き方）
+
+```
+IPADDR=192.168.10.10
+PREFIXLEN=24
+```
+
+---
+
+## BOOTPROTO
+
+IP取得方法
+
+| 値      | 意味           |
+| ------ | ------------ |
+| static | 固定IP         |
+| dhcp   | DHCP取得       |
+| none   | IP設定なし（L2のみ） |
+
+例
+
+```
+BOOTPROTO=static
+```
+
+---
+
+## STARTMODE
+
+起動時の有効化
+
+| 値      | 意味       |
+| ------ | -------- |
+| auto   | OS起動時にUP |
+| manual | 手動UP     |
+| off    | 無効       |
+
+例
+
+```
+STARTMODE=auto
+```
+
+---
+
+## ZONE（firewalld）
+
+所属ファイアウォールゾーン
+
+```
+ZONE=public
+ZONE=internal
+ZONE=trusted
+```
+
+---
+
+# 例：固定IP設定
+
+```
+/etc/sysconfig/network/ifcfg-ens160
+```
+
+```
+BOOTPROTO=static
+IPADDR=192.168.10.10/24
+STARTMODE=auto
+ZONE=internal
+```
+
+---
+
+# 反映方法
+
+SLES(wicked)
+
+```
+wicked ifreload all
+```
+
+RHEL(NetworkManager)
+
+```
+nmcli connection reload
+nmcli connection up ens160
+```
+
+---
+
+# 一時設定との関係
+
+| 方法      | 永続性 |
+| ------- | --- |
+| ip addr | 一時  |
+| ifcfg   | 永続  |
+
+---
+
+# 現場あるある
+
+> ping通ったのに再起動したら落ちた
+
+＝ ip addr だけ設定していた
+
+---
+
