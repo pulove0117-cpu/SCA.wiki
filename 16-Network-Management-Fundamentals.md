@@ -112,6 +112,8 @@ enp3s0
 
 # 4. 名前が固定される理由（udev）
 
+udev が識別情報を元に名前を割り当てているから  
+
 識別情報
 
 * MAC Address
@@ -126,7 +128,8 @@ enp3s0
 例
 
 ```
-SUBSYSTEM=="net", ATTR{address}=="00:50:56:aa:bb:cc", NAME="eno1"
+#macアドレス：00:50:56:aa:bb:ccのnetworkデバイスには、「eno1」という名前をつける
+SUBSYSTEM=="net", ATTR{address}=="00:50:56:aa:bb:cc", NAME="eno1"  
 ```
 
 ---
@@ -136,20 +139,12 @@ SUBSYSTEM=="net", ATTR{address}=="00:50:56:aa:bb:cc", NAME="eno1"
 NICの状態操作
 
 ## 確認
+### 重要な状態
 
 ```
 ip link
 ip l
 ```
-
-## ON/OFF
-
-```
-ip link set ens160 up
-ip link set ens160 down
-```
-
-## 重要な状態
 
 | 表示         | 意味     |
 | ---------- | ------ |
@@ -157,6 +152,14 @@ ip link set ens160 down
 | LOWER_UP   | ケーブル接続 |
 | NO-CARRIER | 物理断    |
 | DOWN       | 無効     |
+
+
+## ON/OFF
+
+```
+ip link set ens160 up
+ip link set ens160 down
+```
 
 ---
 
@@ -176,6 +179,13 @@ ip a
 ```
 ip addr add 192.168.1.10/24 dev ens160
 ```
+| 部分                | 意味             |
+| ----------------- | -------------- |
+| `ip`              | ネットワーク管理コマンド   |
+| `addr`            | IPアドレス操作       |
+| `add`             | 追加する           |
+| `192.168.1.10/24` | IPアドレス（CIDR形式） |
+| `dev ens160`      | 対象インターフェース     |
 
 ## 削除
 
@@ -203,6 +213,14 @@ ip r
 ```
 ip route add default via 192.168.1.1
 ```
+
+| 部分                | 意味                  |
+| ----------------- | ------------------- |
+| `ip`              | ネットワーク管理コマンド        |
+| `route`           | ルーティング操作            |
+| `add`             | 追加                  |
+| `default`         | デフォルトルート（0.0.0.0/0） |
+| `via 192.168.1.1` | 次ホップ（ゲートウェイ）        |
 
 ## 個別経路
 
@@ -340,13 +358,6 @@ SLES(wicked)
 wicked ifreload all
 ```
 
-RHEL(NetworkManager)
-
-```
-nmcli connection reload
-nmcli connection up ens160
-```
-
 ---
 
 # 一時設定との関係
@@ -363,12 +374,6 @@ nmcli connection up ens160
 > ping通ったのに再起動したら落ちた
 
 ＝ ip addr だけ設定していた
-
----
-
-良い流れなので、**ping と traceroute を1枚にまとまる最終チートシート版**に整形しました。
-（重複削除＋実務順に並び替え）
-
 ---
 
 # 疎通確認コマンド チートシート（Linux）
@@ -378,7 +383,8 @@ nmcli connection up ens160
 # 1. ping（到達確認）
 
 > 相手ホストに届くか確認（ICMP Echo）
-
+ICMP：**Internet Control Message Protocol**  
+ ⇒ネットワークのエラー通知や疎通確認のためのプロトコル(データ通信用ではない)
 ## 基本
 
 ```bash
@@ -400,7 +406,7 @@ ping google.com
 | ----- | ---------- | ------- |
 | `-c`  | 回数指定       | 無限送信防止  |
 | `-i`  | 送信間隔       | 負荷/品質調査 |
-| `-D`  | タイムスタンプ    | 障害ログ取得  |
+| `-D`  | 各ping出力行にタイムスタンプを付けるオプション    | 障害ログ取得  |
 | `-I`  | 送信元IF/IP指定 | マルチNIC  |
 | `-4`  | IPv4固定     | 名前解決切分け |
 | `-6`  | IPv6固定     | IPv6調査  |
@@ -432,7 +438,7 @@ ping -D 192.168.1.1
 
 # 2. traceroute（経路確認）
 
-> どこまで届くか確認（TTLを増やして経路表示）
+> どこまで届くか確認（TTL(ルータ通貨回数：Time to Live)を増やして経路表示）
 
 ## 基本
 
@@ -447,12 +453,16 @@ traceroute <destination>
 | オプション | 意味     | 用途      |
 | ----- | ------ | ------- |
 | `-n`  | 名前解決なし | 高速・基本   |
-| `-m`  | 最大ホップ  | 遠距離制限   |
+| `-m`  |TTLの最大値を指定  | 遠距離制限   |
 | `-4`  | IPv4固定 | 切り分け    |
 | `-6`  | IPv6固定 | IPv6調査  |
 | `-I`  | ICMP使用 | FW越え確認  |
 | `-T`  | TCP使用  | Web通信確認 |
 
+FWはプロトコル単位で止める
+・tracerouteのオプションで検証できる
+・-I = ICMP確認
+・-T = TCP確認
 ---
 
 ## 実務での使い方
@@ -728,15 +738,6 @@ systemctl status wicked-nanny
 
 ---
 
-必要なら「RHEL(NetworkManager)との違い早見表」も作る？
-試験対策だとそこもよく出る 👍
-
-いいね 👍
-**SLES / Linux の「名前解決（DNS + hosts）」を1枚で整理**します。
-（試験・運用どちらも使えるチートシート）
-
----
-
 # Linux 名前解決の全体像
 
 アプリが `ping server1` を実行すると
@@ -894,6 +895,9 @@ nslookup google.com
 ---
 
 ## dig（最強）
+DNSサーバに直接問い合わせできる
+レコードの詳細が見られる
+TTLや権威情報まで確認できる
 
 ```bash
 dig google.com
