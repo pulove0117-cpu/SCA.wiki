@@ -1,8 +1,4 @@
-了解 👍
-**テスト対策用に、整理してきれいにMarkdownでまとめます。**
-（追記なし・内容整理のみ）
 
----
 
 # 🔐 UID / GID と 権限管理まとめ（テスト用）
 
@@ -55,10 +51,10 @@ su [Options] [Username]
 
 ## 🔹 主なオプション
 
-* `-h`
-* `-l`
-* `-U`
-* `-i`
+* `-h` —-help
+* `-l` —-list
+* `-U` —-user
+* `-i` ログインシェルとして実行
 
 ## 🔹 関連ファイル
 
@@ -76,7 +72,7 @@ su [Options] [Username]
 基本設定
 
 ### Aliases
-
+権限はかかず、まとめ定義を書く
 * `Host_Alias`
 * `User_Alias`
 * `Cmnd_Alias`
