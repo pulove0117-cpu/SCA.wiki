@@ -136,5 +136,462 @@ sftp user@host
 
 ---
 
-必要なら
-SSH / SCP / SFTP の違いも一発で整理しますか？
+
+
+# 🎯 SSH鍵認証＋ssh-agent 完全整理版
+
+---
+
+# 🔟 ssh-agent（SCAで出る可能性あり）
+
+## ① なぜ必要？
+
+通常：
+
+```
+ssh user@server
+→ Enter passphrase for key:
+```
+
+毎回パスフレーズ入力が必要。
+
+---
+
+## ② ssh-agent の役割
+
+```
+ssh-agent
+```
+
+は：
+
+👉 秘密鍵をメモリに保持
+👉 パスフレーズ入力を1回にする
+
+つまり：
+
+* セキュア（パスフレーズあり）
+* 便利（毎回入力不要）
+
+---
+
+## ③ 動作確認方法（試験ポイント）
+
+```
+ps aux | grep ssh-agent
+```
+
+出力例：
+
+```
+/usr/bin/ssh-agent
+```
+
+👉 プロセスがあれば動作中
+
+---
+
+## ④ 起動方法
+
+エージェントが動いていない場合：
+
+```
+eval $(ssh-agent -s)
+```
+
+出力例：
+
+```
+Agent pid 2693
+```
+
+---
+
+## ⑤ 鍵をエージェントへ登録
+
+（※スライドには出てないが試験対策として重要）
+
+```
+ssh-add
+```
+
+または：
+
+```
+ssh-add ~/.ssh/id_rsa
+```
+
+登録確認：
+
+```
+ssh-add -l
+```
+
+---
+
+# 🔎 試験で狙われる理解ポイント
+
+### Q. ssh-agent の役割は？
+
+A. 公開鍵を作る
+B. 鍵を転送する
+C. 秘密鍵を保持してパスフレーズ入力を省略する
+D. sshdを再起動する
+
+👉 正解：C
+
+---
+
+### Q. ssh-agent が動いているか確認するには？
+
+```
+ps aux | grep ssh-agent
+```
+
+---
+
+### Q. ssh-agent を起動するコマンドは？
+
+```
+eval $(ssh-agent -s)
+```
+
+---
+
+# ⚠️ セキュリティ理解（重要）
+
+スライドにもある：
+
+> Do not create a key pair with a blank passphrase
+
+つまり：
+
+❌ パスフレーズなし鍵は危険
+→ 鍵漏洩＝即侵入可能
+
+SCAは「セキュリティの基本理解」を問う。
+
+---
+
+# 🔥 ここまでの最終まとめ（SCA視点）
+
+SSHで覚えるべきもの：
+
+### ファイル
+
+* /etc/ssh/sshd_config
+* ~/.ssh/authorized_keys
+* ~/.ssh/id_rsa
+* ~/.ssh/known_hosts
+
+### コマンド
+
+* ssh-keygen
+* ssh-copy-id
+* chmod 700 / 600
+* systemctl restart sshd
+* ssh-agent
+* ssh-add
+
+### 理解
+
+* パスワード vs パスフレーズ
+* 再起動が必要
+* パーミッション厳格
+* known_hosts の意味
+
+---
+
+# 🧠 SCAレベル判定質問（最終）
+
+即答できる？
+
+1. ssh-agent がないと何が起きる？
+2. authorized_keys が 644 だと？
+3. known_hosts は何のため？
+4. PasswordAuthentication no の意味？
+
+全部答えられたら SSH分野は合格レベル。
+
+
+# SSH Tunneling（整理版・わかりやすく補足あり）
+
+---
+
+## ■ SSH Tunnelingとは？
+
+* SSHは「安全な通信路（暗号化された通路）」を作れる
+* その通路の中に、**他のTCP通信を通すことができる**
+* これを **SSHトンネリング** という
+
+👉 つまり
+**暗号化されたトンネルの中に別の通信を流す仕組み**
+
+---
+
+# ① Local Forwarding（ローカルフォワーディング）
+
+## ■ 基本の意味
+
+* ローカル（自分のPC）のポートに届いた通信を
+* SSHトンネル経由で
+* リモートサーバのポートへ転送する
+
+```
+5901 ⇒ 5901
+```
+
+---
+
+## Local Forwarding Using an SSH Tunnel（画像の内容＋補足）
+
+* クライアント側の **TCPポート5901**
+* SSHトンネルを通して
+* リモートサーバの **TCPポート5901（VNCサービス）**
+* に通信を転送する
+
+### つまり
+
+自分のPCのポートにアクセスすると
+→ SSHで暗号化され
+→ サーバ側のサービスへ届く
+
+### イメージ
+
+```
+[自分のPC:5901]
+        ↓
+   SSHトンネル（暗号化）
+        ↓
+[サーバ:5901（VNC）]
+```
+
+---
+
+## ■ コマンド構文
+
+```bash
+ssh -L LOCAL_PORT:LOCAL_HOST_OR_IP:REMOTE_PORT USER@SERVER
+```
+
+### 例
+
+```bash
+ssh -L 5901:localhost:5901 tux@server2
+```
+
+意味：
+
+* 自分のPCの 5901番ポート
+* → server2 の 5901番ポートへ転送
+
+※ ローカルポートとリモートポートは同じである必要はない
+
+例：
+
+```
+ssh -L 8080:localhost:80 user@server
+```
+
+→ 自分の 8080 にアクセスすると server の 80 に届く
+
+---
+
+# ② Remote Forwarding（リモートフォワーディング）
+
+## ■ 基本の意味
+
+* リモートサーバ側のポートに届いた通信を
+* SSHトンネル経由で
+* 自分のPCのポートへ転送する
+
+---
+
+## Remote Forwarding Using an SSH Tunnel（画像の内容＋補足）
+
+* クライアントが SSH接続（例：TCPポート22）を開始
+* リバーストンネル（逆方向トンネル）を確立
+* リモート側の **TCPポート9000**
+* → SSHトンネルを通して
+* クライアント側の **TCPポート80**
+* に転送される
+
+### つまり
+
+サーバ側から見ると：
+
+```
+[サーバ:9000]
+        ↓
+   SSHリバーストンネル
+        ↓
+[自分のPC:80]
+```
+
+---
+
+## ■ コマンド構文
+
+```bash
+ssh -R REMOTE_PORT:LOCAL_HOST:LOCAL_PORT USER@SERVER
+```
+
+例：
+
+```bash
+ssh -R 9000:localhost:80 user@server
+```
+
+意味：
+
+* server の 9000番ポート
+* → 自分のPCの 80番ポートへ転送
+
+---
+
+# ■ Local と Remote の違い（試験向けまとめ）
+
+| 種類 | 転送の向き    |
+| -- | -------- |
+| -L | 自分 → サーバ |
+| -R | サーバ → 自分 |
+
+覚え方：
+
+* **L = Localにポートを作る**
+* **R = Remoteにポートを作る**
+
+---
+
+# ■ SCA試験レベルで押さえるポイント
+
+* SSHはTCP通信を暗号化して転送できる
+* -L はローカル転送
+* -R はリモート転送
+* ポート番号は同じでなくてもよい
+* 通信はSSH経由で暗号化される
+いいね 👍
+これも **SCA対策用に、わかりやすく整理＋少し補足してまとめるね（内容は削らない）**。
+
+---
+
+# SCP と SFTP（整理版）
+
+---
+
+# ■ scp（Secure Copy）
+
+SSHを使ってファイルをコピーするコマンド
+👉 通信は暗号化される
+
+---
+
+## ■ 基本構文
+
+```bash
+scp [options] source destination
+```
+
+---
+
+## ■ 主なオプション
+
+| オプション | 意味                  |
+| ----- | ------------------- |
+| -r    | ディレクトリごとコピー（再帰的コピー） |
+| -v    | 詳細表示（verbose）       |
+| -q    | 警告文・進捗表示を抑制（quiet）  |
+
+---
+
+## ■ 例
+
+### ローカル → サーバ
+
+```bash
+scp file.txt user@server:/home/user/
+```
+
+### サーバ → ローカル
+
+```bash
+scp user@server:/home/user/file.txt .
+```
+
+### ディレクトリコピー
+
+```bash
+scp -r dir user@server:/home/user/
+```
+
+---
+
+# ■ sftp（SSH File Transfer Protocol）
+
+SSHを使ったファイル転送プロトコル
+👉 scpと違い、対話的操作が可能
+
+---
+
+## ■ 基本構文
+
+```bash
+sftp [options] user@server
+```
+
+※ `source destination` 形式は通常使わない（対話型が基本）
+
+---
+
+## ■ 主なオプション
+
+| オプション | 意味          |
+| ----- | ----------- |
+| -r    | ディレクトリごとコピー |
+| -v    | 詳細表示        |
+| -q    | 警告文・出力抑制    |
+
+---
+
+## ■ 接続後の操作例
+
+```bash
+sftp user@server
+```
+
+接続後：
+
+```bash
+put file.txt      # アップロード
+get file.txt      # ダウンロード
+ls                # 一覧表示
+cd /path          # ディレクトリ移動
+```
+
+---
+
+# ■ scp と sftp の違い（試験向け）
+
+| 項目     | scp                | sftp   |
+| ------ | ------------------ | ------ |
+| 転送方式   | 一発コピー              | 対話型    |
+| コマンド形式 | source destination | 接続後に操作 |
+| 用途     | 単純コピー              | ファイル管理 |
+
+---
+
+# ■ SCAで押さえるポイント
+
+* どちらも SSHを使う（暗号化）
+* -r はディレクトリコピー
+* -v は verbose（詳細表示）
+* -q は quiet（出力抑制）
+* リモート指定は `user@server:/path`
+
+
+
+
+
+
+
+
