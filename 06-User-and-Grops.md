@@ -198,6 +198,7 @@ chage -E 0 <username>
 ```bash
 chage [options] <username>
 ```
+change＝change age
 
 * `-l` : 状態確認　※list
 * `-E` : アカウント期限（0で完全ロック）
