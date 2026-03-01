@@ -167,6 +167,7 @@ ssh -R 9000:localhost:80 user@server
 ```bash
 ssh -D LOCAL_PORT user@SERVER
 # SSHサーバをSOCKSプロキシとして使用（VPN的な使い方）
+# SOCKS = より汎用的なプロキシ,全ポートに対応  
 ```
 
 ### Local vs Remote まとめ ⭐
