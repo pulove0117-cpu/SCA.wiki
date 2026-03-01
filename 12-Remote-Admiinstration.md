@@ -34,12 +34,12 @@ ssh [options] destination [command]
 
 ### 主なオプション
 
-* `-C` : 通信データを圧縮
-* `-E <logfile>` : デバッグログをファイルへ出力
+* `-C` : 通信データを圧縮(Compress)  
+* `-E <logfile>` : デバッグログをファイルへ出力 (Error log / debug log)
 * `-p <port>` : 接続ポート指定
 * `-q` : メッセージ抑制
-* `-v` : 詳細表示（デバッグ）
-* `-X` : X11フォワーディング有効化
+* `-v` : 詳細表示（デバッグ） ※-q と -v は真逆の関係  
+* `-X` : X11フォワーディング有効化 (X11 forwarding)
 
 ---
 
