@@ -1,0 +1,117 @@
+## LVM 完全まとめ（SCAテスト対策）
+
+---
+
+### 1. LVM とは？
+OSに提示するストレージを**物理デバイスから抽象化**する仕組み。SLESでの標準ツール。
+
+| メリット | 内容 |
+|---------|------|
+| 大容量化 | 複数デバイスを1つのプールに集約 |
+| 柔軟性 | オンラインリサイズ可能 |
+| 保護 | スナップショット / RAID対応 |
+
+---
+
+### 2. LVM レイヤー構造
+
+```
+ファイルシステム層  │ Btrfs / Traditional FS / Cluster FS
+論理ストレージ層   │ LVM ← Device Mapper のフロントエンド
+ブロックデバイス層 │ Block Device Files
+ディスクアクセス層 │ SATA / SCSI / FC / iSCSI / NVMe
+物理ストレージ層   │ Disk
+```
+
+---
+
+### 3. LVM 3大コンポーネント ⭐⭐超重要⭐⭐
+
+```
+① PV（Physical Volume）
+　　物理ディスク / パーティション / ハードウェアRAID
+　　　　↓ まとめる
+② VG（Volume Group）
+　　1つ以上のPVのプール ※PVは1つのVGにしか属せない
+　　PV追加時 → PE（Physical Extent）に分割
+　　　　↓ 切り出す
+③ LV（Logical Volume）
+　　LE（Logical Extent）から作成
+　　ファイルシステムをマウントして使用
+```
+
+---
+
+### 4. LE ↔ PE マッピング ⭐
+
+| LVの種類 | 比率 | 説明 |
+|---------|------|------|
+| 通常LV | **1:1** | LE1つ → PE1つ |
+| ミラーLV | **1:2** | LE1つ → PE2つ（冗長化） |
+
+> LE と PE は**同じサイズ**
+
+---
+
+### 5. LVの種類 ⭐⭐
+
+| タイプ | 仕組み | 目的 |
+|--------|--------|------|
+| **Linear** | 任意のPVからブロック割り当て（**デフォルト**） | シンプル・標準 |
+| **Striped** | 複数PVに均等分散 | **高パフォーマンス** |
+| **Mirrored** | 複数PVに重複書き込み | **冗長性・データ保護** |
+
+---
+
+### 6. 設定・起動・サービス
+
+**設定ファイル：** `/etc/lvm/lvm.conf`（LVM初期化時に読み込み）
+
+**ブート時フロー：**
+```
+ディスクスキャン → VG有効化 → LV有効化 → FSマウント
+（/ もLVM上に配置可能）
+```
+
+**LVM サービス：**
+
+| サービス | 役割 |
+|---------|------|
+| `lvm2-monitor.service` | ミラー・スナップショットLVを監視（`vgchange --monitor y`） |
+| `lvm2-lvmetad.service` | メタデータキャッシュ / udev通知受信 |
+
+---
+
+### 7. LV作成手順 ⭐
+
+```bash
+# ① PV作成（ディスク全体使用時はパーティションテーブル削除が必要）
+dd if=/dev/zero of=/dev/sdb bs=512 count=2
+pvcreate /dev/sdb
+
+# ② VG作成
+vgcreate VG_NAME /dev/sdb [/dev/sdc ...]
+
+# ③ LV作成
+lvcreate -L SIZE -n NAME VG_NAME   # Linear（デフォルト）
+lvcreate -L SIZE -i N VG_NAME      # Striped（N=ストライプ数）
+lvcreate -L SIZE -m N VG_NAME      # Mirrored（N=ミラー数）
+```
+
+---
+
+### 8. PV・VG・LV コマンド対応表 ⭐⭐
+
+| 操作 | PV | VG | LV |
+|------|----|----|-----|
+| スキャン | `pvscan` | `vgscan` | `lvscan` |
+| 簡易表示 | `pvs` | `vgs` | `lvs` |
+| 詳細表示 | `pvdisplay` | `vgdisplay` | `lvdisplay` |
+| 作成 | `pvcreate` | `vgcreate` | `lvcreate` |
+
+> 表示列のカスタマイズ：`pvs/vgs/lvs_cols`（lvm.conf）または `-o` オプション
+
+---
+
+### 覚えるキーワード
+`PV/VG/LV` / `PE/LE` / `1:1・1:2` / `Linear/Striped/Mirrored` / `Device Mapper` / `/etc/lvm/lvm.conf` / `lvm2-monitor` / `lvm2-lvmetad` / `pvcreate/vgcreate/lvcreate`
