@@ -96,6 +96,11 @@ vgcreate VG_NAME /dev/sdb [/dev/sdc ...]
 lvcreate -L SIZE -n NAME VG_NAME   # Linear（デフォルト）
 lvcreate -L SIZE -i N VG_NAME      # Striped（N=ストライプ数）
 lvcreate -L SIZE -m N VG_NAME      # Mirrored（N=ミラー数）
+
+-L:Logical volume size  
+-n:name
+-i:interleave
+-m:mirror
 ```
 
 ---
