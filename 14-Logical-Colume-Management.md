@@ -195,3 +195,129 @@ SCA（SUSE認定管理者）試験対策として、提供されたスライド�
 * **XFSの注意点**: `xfs_growfs` はデバイス名ではなく、**マウントポイント**を指定する点に注意。
 * **順序の徹底**: PV → VG → LV → ファイルシステムの順序を入れ替えて回答しないこと。
 
+## LVM YaST Partitioner
+
+---
+
+## YaST Partitionerとは
+
+YaST（Yet another Setup Tool）に含まれるストレージ管理ツールです。GUIでLVMの構成・管理が可能です。
+
+---
+
+## 画面構成
+
+```
+左ペイン                右ペイン
+─────────────────────────────────
+Volume Group (VG)  │  LVM詳細情報
+  └── VG名         │  Logical Volume一覧
+                   │  デバイス情報
+```
+
+---
+
+## Volume Group (VG) の作成
+
+### 手順
+1. 左ペインで **Add Volume Group** を選択
+2. 以下を設定
+
+| 項目 | 内容 |
+|------|------|
+| Name | VG名を入力（例：`vg_data`） |
+| デバイス | PV（物理ボリューム）として使うデバイスを選択 |
+
+3. **Add** をクリック
+4. **Next** をクリック
+
+---
+
+## Logical Volume (LV) の作成
+
+### 手順
+1. 作成したVGを選択
+2. **Add Logical Volume** をクリック
+3. 以下を設定
+
+| 項目 | 選択肢 | 内容 |
+|------|--------|------|
+| Name | 任意 | LV名（例：`lv_data`） |
+| Type | Normal Volume | 通常のLV |
+| | Thin Pool | シンプロビジョニング用プール |
+| | Thin Volume | Thin Pool上に作成する仮想LV |
+| Size | 任意 | LVのサイズを指定 |
+| Stripes | Linear（1） | ストライピングなし（通常） |
+| | Stripe（2〜） | 複数デバイスにまたがるストライピング |
+| Role | 各種 | 下記参照 |
+
+---
+
+## ThinPool / ThinVolumeとは
+
+```
+Thin Pool
+  ↓
+実際のストレージプールを作成
+例：100GBのThin Pool
+
+Thin Volume
+  ↓
+Thin Pool上に仮想的なLVを作成
+例：Thin Pool 100GBに対して
+    200GBのThin Volumeを作成可能
+    （実際の使用量に応じて消費）
+```
+
+---
+
+## StripesのLinearとStripeの違い
+
+```
+Linear（1）
+  ↓
+1つのデバイスに順番に書き込む
+  → シンプル・安全
+
+Stripe（2〜）
+  ↓
+複数デバイスに分散して書き込む
+  → 読み書き速度が向上
+  → デバイス障害時のリスクあり
+```
+
+---
+
+## Roleとは
+
+**LVの用途をYaSTに伝えることで、最適なフォーマット・マウント設定を自動で提案してくれる機能です。**
+
+### Role一覧
+
+| Role | 用途 | 自動設定される内容 |
+|------|------|-----------------|
+| **Operating System** | OSのルートファイルシステム用 | ext4/Btrfsでフォーマット、`/`にマウント |
+| **Data and ISV Applications** | データ・アプリケーション用 | ext4でフォーマット、任意のマウントポイント |
+| **Swap** | スワップ領域用 | swap形式でフォーマット |
+| **Raw Volume（未フォーマット）** | DBなど直接アクセス用 | フォーマットなし・マウントなし |
+
+### ポイント
+
+```
+Roleはあくまで「提案」
+  ↓
+選択後も手動で変更可能
+  ↓
+迷ったら用途に合わせて選択
+  ↓
+テスト用途なら「Data and ISV Applications」が無難
+```
+
+### 選び方の目安
+
+```
+OSを入れる        → Operating System
+データを保存する  → Data and ISV Applications
+スワップが必要    → Swap
+DBの生データ領域  → Raw Volume
+```
