@@ -103,7 +103,63 @@ Linuxでは、決まった時間に処理を動かす仕組みが3つありま�
 | `/etc/cron.monthly` | 月1回     | 大きなメンテ処理  |
 
 ※ 実体は `/etc/crontab` → `run-parts` が呼び出している
+## アプリごとに分割とは
 
+---
+
+## /etc/crontabの場合
+
+```
+1つのファイルにすべて書く
+  ↓
+/etc/crontab
+─────────────────────────────
+0 2 * * * root /usr/bin/backup.sh
+0 3 * * * root /usr/bin/cleanup.sh
+0 4 * * * root /usr/bin/sysstat.sh
+0 5 * * * root /usr/bin/appA.sh
+0 6 * * * root /usr/bin/appB.sh
+─────────────────────────────
+→ 全部混在して管理が大変
+```
+
+---
+
+## /etc/cron.d/の場合
+
+```
+アプリごとにファイルを分けて置く
+  ↓
+/etc/cron.d/
+  ├── backup    ← バックアップ用
+  ├── sysstat   ← sysstatパッケージ用
+  ├── appA      ← アプリA用
+  └── appB      ← アプリB用
+
+それぞれのファイルの中身
+/etc/cron.d/backup
+─────────────────
+0 2 * * * root /usr/bin/backup.sh
+
+/etc/cron.d/sysstat
+─────────────────
+0 4 * * * root /usr/bin/sysstat.sh
+```
+
+---
+
+## メリット
+
+```
+✅ アプリAを削除したい
+  ↓
+/etc/cron.d/appA を削除するだけ
+  ↓
+他のcronに影響なし
+
+✅ どのcronがどのアプリのものか一目瞭然
+✅ パッケージインストール時に自動追加・削除が容易
+```
 ---
 
 ## 3. crontab コマンド
