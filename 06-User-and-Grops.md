@@ -1,11 +1,17 @@
-## ユーザーの種類
+# Linux ユーザー・グループ管理 完全まとめ
 
-### 3タイプのユーザー
-- root
-- regular user
-- system user
+---
+
+## 1. ユーザーの種類
+
+| 種類 | 説明 |
+|---|---|
+| root | 管理者ユーザー |
+| regular user | 一般ユーザー |
+| system user | システム用ユーザー |
 
 ### UID の範囲
+
 | UID | 種類 |
 |---|---|
 | 0 | root |
@@ -15,15 +21,15 @@
 
 ---
 
-## グループ
+## 2. グループ
 
-### 基本
 - ユーザーは **1つ以上のグループ** に所属可能
-- Primary Group：必ず1つ
-- Secondary Group：複数可
+- **Primary Group**：必ず1つ
+- **Secondary Group**：複数可
 - グループ化で権限付与が簡単になる
 
 ### GID の範囲
+
 | GID | 種類 |
 |---|---|
 | 0 | root |
@@ -33,45 +39,39 @@
 
 ---
 
-## 設定ファイル
+## 3. 設定ファイル
 
-### ユーザー情報
-- `/etc/passwd`
-  - ユーザー名 / UID / GID / シェルなど
-  - **パスワードは含まれない**
-- `/etc/shadow`
-  - パスワード（ハッシュ）
-  - パスワード期限情報
-
-### グループ情報
-- `/etc/group`
+| ファイル | 内容 |
+|---|---|
+| `/etc/passwd` | ユーザー名 / UID / GID / シェルなど（パスワードは含まれない） |
+| `/etc/shadow` | パスワード（ハッシュ）・パスワード期限情報 |
+| `/etc/group` | グループ情報 |
 
 ---
 
-## 確認コマンド
+## 4. 確認コマンド
 
 ```bash
-whoami
-id -un
-groups <username>
-id <username>
-````
-
----
-
-## root ユーザーへの切り替え（非推奨）
-
-```bash
-su -
+whoami              # 現在のユーザー名
+id -un              # 現在のユーザー名
+groups <username>   # グループ確認
+id <username>       # UID/GID確認
 ```
 
-* `-` : root ユーザーとして
-* `- <username>` : 指定ユーザーとして
-* パスワードが分かっていれば可能だが推奨されない
+---
+
+## 5. rootへの切り替え（非推奨）
+
+```bash
+su -                  # rootとして切り替え
+su - <username>       # 指定ユーザーとして切り替え
+```
+
+パスワードが分かっていれば可能だが推奨されない。
 
 ---
 
-## ユーザー管理（root権限必須）
+## 6. ユーザー管理（root権限必須）
 
 ### useradd（ユーザー追加）
 
@@ -79,54 +79,55 @@ su -
 useradd [options] <username>
 ```
 
-* `-m` : ホームディレクトリ作成（/home 配下）
-* `-d <dir>` : ホームディレクトリ指定
-* `-c "<comment>"` : コメント（氏名など）
-* `-u <UID>` : UID指定
-* `-g <group>` : Primary Group
-* `-G <group1,group2>` : Secondary Group
-* `-p <encrypted_pw>` : 暗号化済みパスワード（平文不可・試験向け）
+| オプション | 説明 |
+|---|---|
+| `-m` | ホームディレクトリ作成（/home配下） |
+| `-d <dir>` | ホームディレクトリ指定 |
+| `-c "<comment>"` | コメント（氏名など） |
+| `-u <UID>` | UID指定 |
+| `-g <group>` | Primary Group指定 |
+| `-G <group1,group2>` | Secondary Group指定 |
+| `-p <encrypted_pw>` | 暗号化済みパスワード（平文不可） |
 
-#### デフォルト設定
-
+**デフォルト設定の優先順位**
 ```
-/etc/default/useradd
-        ↓
-useradd のオプション
-        ↓
-最終的なユーザー設定
+/etc/default/useradd → useradd のオプション → 最終的なユーザー設定
 ```
 
 ---
 
-## usermod（ユーザー編集）
+### usermod（ユーザー編集）
 
 ```bash
 usermod [options] <username>
 ```
 
-* `-g` : Primary Group 変更
-* `-G` : Secondary Group 上書き（危険）
-* `-aG` : Secondary Group 追加（重要）
-* `-l` : ログイン名変更
-* `-L` : アカウントロック
-* `-U` : アンロック
+| オプション | 説明 |
+|---|---|
+| `-g` | Primary Group変更 |
+| `-G` | Secondary Group上書き（危険） |
+| `-aG` | Secondary Group追加（重要） |
+| `-l` | ログイン名変更 |
+| `-L` | アカウントロック |
+| `-U` | アンロック |
 
 ---
 
-## userdel（ユーザー削除）
+### userdel（ユーザー削除）
 
 ```bash
 userdel [options] <username>
 ```
 
-* （なし） : アカウントのみ削除
-* `-r` : ホーム & メールスプール削除
-* `-f` : 強制削除（ログイン中でも）
+| オプション | 説明 |
+|---|---|
+| （なし） | アカウントのみ削除 |
+| `-r` | ホーム & メールスプール削除 |
+| `-f` | 強制削除（ログイン中でも） |
 
 ---
 
-## グループ管理
+## 7. グループ管理
 
 ### groupadd
 
@@ -134,8 +135,10 @@ userdel [options] <username>
 groupadd [options] <groupname>
 ```
 
-* `-g` : GID指定
-* `-r` : システムグループ作成
+| オプション | 説明 |
+|---|---|
+| `-g` | GID指定 |
+| `-r` | システムグループ作成 |
 
 ### groupmod
 
@@ -143,8 +146,10 @@ groupadd [options] <groupname>
 groupmod [options] <groupname>
 ```
 
-* `-g` : GID変更
-* `-n` : グループ名変更
+| オプション | 説明 |
+|---|---|
+| `-g` | GID変更 |
+| `-n` | グループ名変更 |
 
 ### groupdel
 
@@ -154,68 +159,65 @@ groupdel <groupname>
 
 ---
 
-## passwd（パスワード管理）
+## 8. passwd（パスワード管理）
 
 ```bash
 passwd [options] <username>
 ```
 
-* `-d` : パスワード削除
-* `-e` : 即期限切れ
-* `-l` : パスワード認証無効（SSH key 等は可）※lock
-* `-u` : ロック解除
-* `-w <N>` : N日前から期限警告
+| オプション | 説明 |
+|---|---|
+| `-d` | パスワード削除 |
+| `-e` | 即期限切れ |
+| `-l` | パスワード認証無効（SSHキー等は可）※lock |
+| `-u` | ロック解除 |
+| `-w <N>` | N日前から期限警告 |
 
----
-
-## アカウント完全ロック
-
+**アカウント完全ロック（全ログイン方法を禁止）**
 ```bash
 chage -E 0 <username>
 ```
 
-* すべてのログイン方法を禁止
+---
+
+## 9. Password Aging（有効期限管理）
+
+- パスワードの有効期限管理
+- 期限切れで変更強制
+- 新規ユーザーの初期値：`/etc/login.defs`
+- 既存ユーザーは `chage` で管理
+
+### /etc/login.defs の主な項目
+
+| 項目 | 説明 |
+|---|---|
+| `PASS_MAX_DAYS` | パスワード最大有効日数 |
+| `PASS_MIN_DAYS` | パスワード最小変更間隔 |
+| `PASS_WARN_AGE` | 期限切れ前の警告日数 |
 
 ---
 
-## Password Aging（有効期限管理）
-
-* パスワードの有効期限管理
-* 期限切れで変更強制
-* 新規ユーザーの初期値：`/etc/login.defs`
-* 既存ユーザーは `chage` で管理
-
-### /etc/login.defs
-
-* `PASS_MAX_DAYS`
-* `PASS_MIN_DAYS`
-* `PASS_WARN_AGE`
-
----
-
-## chage（既存ユーザーの期限管理）
+## 10. chage（既存ユーザーの期限管理）
+※ change age の略
 
 ```bash
 chage [options] <username>
 ```
-change＝change age
 
-* `-l` : 状態確認　※list
-* `-E` : アカウント期限（0で完全ロック）
-* `-I` : grace period 期限切れの後の猶予日数
-* `-m` : 最小変更日数
-* `-M` : 最大有効日数
-* `-d` : 最終変更日（0で次回変更強制）
-* `-W` : 警告日数
+| オプション | 説明 |
+|---|---|
+| `-l` | 状態確認（list） |
+| `-E` | アカウント期限（0で完全ロック） |
+| `-I` | 期限切れ後の猶予日数（grace period） |
+| `-m` | 最小変更日数 |
+| `-M` | 最大有効日数 |
+| `-d` | 最終変更日（0で次回変更強制） |
+| `-W` | 警告日数 |
 
-※ 最終変更日
-→「**いつパスワードを最後に変更したことにするか**」
+> `-d`（最終変更日）＝「**いつパスワードを最後に変更したことにするか**」
 
 ---
 
-## YaST
+## 11. YaST
 
-* SUSE Linux の統合管理ツール
-* ユーザー・グループ管理を GUI で実施可能
-
-
+SUSE Linuxの統合管理ツール。ユーザー・グループ管理をGUIで実施可能。
